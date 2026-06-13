@@ -1,0 +1,35 @@
+services:
+  core:
+    build: ./core
+    expose:
+      - "8000"
+    networks:
+      - internal
+      - shared
+
+  word-service:
+    build:
+      context: ./service
+      dockerfile: deploy/word/Dockerfile
+    expose:
+      - "8080"
+    depends_on:
+      - core
+    environment:
+      WORD_DB_HOST: word-db
+      WORD_DB_PORT: 5432
+      WORD_DB_USER: user
+      WORD_DB_PASSWORD: password
+      WORD_DB_NAME: word
+    networks:
+      - internal
+      - shared
+
+networks:
+  shared:
+    external: true
+    name: shared-network
+
+  internal:
+    driver: bridge
+

@@ -1,0 +1,58 @@
+application:
+  name: "word"
+  version: "1.30.1"
+
+infrastructure:
+  word_db_connection:
+    host: "WORD_DB_HOST"
+    port: "WORD_DB_PORT"
+    type: "postgres"
+    name: "word"
+    user: "WORD_DB_USER"
+    password: "WORD_DB_PASSWORD"
+
+adapters:
+  secondary:
+    providers:
+      core_provider:
+        host: "http://core:8000"
+        endpoints:
+          tokens_with_context:
+            method: "POST"
+            path: "/tokens_with_context"
+            headers: { }
+          filter_by_topic:
+            method: "POST"
+            path: "/filter_by_topic"
+            headers: { }
+          encode_lemmas:
+            method: "POST"
+            path: "/encode_lemmas"
+            headers: { }
+          tokens:
+            method: "POST"
+            path: "/tokens"
+            headers: { }
+
+    repositories:
+      word:
+        type: "postgres"
+        name: "word"
+        procedures:
+          GetWordsByFreq: "word.get_words_by_freq"
+          InsertWordsFreq: "word.insert_word_freq"
+
+  primary:
+    http_adapter:
+      server:
+        port: ":8080"
+        start_msg: "Сервер запущен."
+        read_header_timeout: 5s
+        write_timeout: 500s
+        read_timeout: 5s
+        shutdown_timeout: 3s
+      router:
+        shutdown:
+          duration: 15s
+        timeout:
+          duration: 60s
